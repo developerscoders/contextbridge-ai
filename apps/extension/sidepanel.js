@@ -42,8 +42,8 @@ capture.addEventListener("click", async () => {
     captured = result;
     await chrome.storage.local.set({ lastCapturedConversation: captured });
     $("provider").textContent = provider.toUpperCase();
-    status.textContent = \`Captured \${captured.messages.length} messages. Review the preview below.\`;
-    preview.textContent = captured.messages.slice(-8).map((m) => \`\${m.role.toUpperCase()}: \${m.content[0].text}\`).join("\n\n");
+    status.textContent = "Captured " + captured.messages.length + " messages. Review the preview below.";
+    preview.textContent = captured.messages.slice(-8).map((m) => m.role.toUpperCase() + ": " + m.content[0].text).join("\n\n");
     preview.classList.remove("hidden");
     transfer.disabled = false;
   } catch (error) {
@@ -54,9 +54,9 @@ capture.addEventListener("click", async () => {
 transfer.addEventListener("click", async () => {
   if (!captured) return;
   const target = $("target").value;
-  const transcript = captured.messages.map((m) => \`\${m.role.toUpperCase()}:\n\${m.content.map((c) => c.text || "[non-text content]").join("\n")}\`).join("\n\n");
-  const prompt = \`Continue this conversation with full awareness of its prior context. Preserve user preferences, decisions, constraints, terminology, and unresolved tasks. Do not claim to have seen the original chat; treat this as supplied context.\n\nSOURCE: \${captured.source.provider}\nTITLE: \${captured.title}\n\n--- CONVERSATION ---\n\${transcript}\n\n--- END CONTEXT ---\nPlease briefly confirm the context you understood, then continue with the user's latest request.\`;
+  const transcript = captured.messages.map((m) => m.role.toUpperCase() + ":\n" + m.content.map((c) => c.text || "[non-text content]").join("\n")).join("\n\n");
+  const prompt = "Continue this conversation with full awareness of its prior context. Preserve user preferences, decisions, constraints, terminology, and unresolved tasks. Do not claim to have seen the original chat; treat this as supplied context.\n\nSOURCE: " + captured.source.provider + "\nTITLE: " + captured.title + "\n\n--- CONVERSATION ---\n" + transcript + "\n\n--- END CONTEXT ---\nPlease briefly confirm the context you understood, then continue with the user's latest request.";
   await navigator.clipboard.writeText(prompt);
   await chrome.tabs.create({ url: targets[target] });
-  status.textContent = \`Context copied and \${target} opened. Paste it into the new chat to continue.\`;
+  status.textContent = "Context copied and " + target + " opened. Paste it into the new chat to continue.";
 });
