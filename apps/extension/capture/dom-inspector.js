@@ -1,5 +1,5 @@
 (() => {
-  const clean = value => (value || "").replace(/\\s+/g, " ").trim();
+  const clean = value => (value || "").replace(/\s+/g, " ").trim();
   function inspect() {
     const tagCounts = {};
     const customElements = [];
