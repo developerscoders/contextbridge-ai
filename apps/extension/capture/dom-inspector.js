@@ -31,8 +31,7 @@
               dataRole:el.getAttribute("data-role"),
               className:typeof el.className === "string" ? el.className.slice(0,160) : "",
               childCount:el.children.length,
-              textLength:text.length,
-              textPreview:text.slice(0,180)
+              textLength:text.length
             });
           }
         }
