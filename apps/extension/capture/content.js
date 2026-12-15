@@ -16,7 +16,8 @@ globalThis.ContextBridgeCapturePromise = (async () => {
     fallbackCandidates: 0,
     fallbackCandidateSamples: [],
     fallbackUsed: null,
-    roleInferenceUsed: false
+    roleInferenceUsed: false,
+    domInventory: null
   };
   Object.defineProperty(diagnostics, "seen", {value:new Set(), enumerable:false});
 
@@ -61,6 +62,8 @@ globalThis.ContextBridgeCapturePromise = (async () => {
     element.scrollTop = originalTop;
 
     diagnostics.messages = allMessages.size;
+    try { diagnostics.domInventory = globalThis.ContextBridgeDomInspector?.inspect() || {error:'DOM inspector did not load'}; }
+    catch (error) { diagnostics.domInventory = {error:error.message || String(error)}; }
     diagnostics.durationMs = Date.now() - startedAt;
     console.info("[ContextBridge Capture] scan complete", {...diagnostics, messages:allMessages.size});
     if (!allMessages.size) {
