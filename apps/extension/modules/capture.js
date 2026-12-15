@@ -20,7 +20,7 @@ export async function captureActiveConversation() {
     target:{tabId:tab.id},
     files:["capture/provider-adapters.js","capture/content.js"]
   });
-  const result = injection?.[0]?.result;
+  const result = injection?.[injection.length - 1]?.result;
   if (!result) throw new Error("Capture script ran but returned no result. Check the extension service worker and page access.");
   return {tab, result};
 }
