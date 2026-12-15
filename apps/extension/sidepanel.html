@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ContextBridge AI</title><link rel="stylesheet" href="sidepanel.css"></head>
+<body><header><div class="mark">C</div><div><strong>ContextBridge</strong><small>AI conversation bridge</small></div><span class="live">LOCAL</span></header>
+<main>
+  <div class="intro"><span class="eyebrow">YOUR AI WORKSPACE</span><h1>Keep your<br>context moving.</h1><p>Capture this chat, review it, and continue with another assistant.</p></div>
+  <section class="card"><div class="section-head"><strong>Current conversation</strong><span id="provider" class="tag">Not captured</span></div><p id="status" class="muted">Open a ChatGPT, Claude, or Gemini conversation, then capture it here.</p><button id="capture" class="primary">↧ &nbsp; Capture conversation</button><div id="preview" class="preview hidden"></div></section>
+  <section class="card"><strong>Continue in</strong><p class="muted">Choose where to take this context.</p><select id="target"><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select><button id="transfer" class="secondary" disabled>Transfer context ↗</button></section>
+  <section class="privacy"><span>◈</span><div><b>Your data stays yours</b><p>Capture is user-triggered. Content stays in this browser until you transfer it. Review before sharing.</p></div></section>
+  <footer>ContextBridge AI · Free and open source</footer>
+</main><script src="sidepanel.js"></script></body></html>
