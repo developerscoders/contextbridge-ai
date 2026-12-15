@@ -136,7 +136,7 @@
         // ChatGPT renders conversation turns in transcript order, starting with the user.
         if (!role) {
           const turnId = node.getAttribute("data-testid") || "";
-          const numericId = turnId.match(/conversation-turn-(\\d+)/);
+          const numericId = turnId.match(/conversation-turn-(\d+)/);
           const turnNumber = numericId ? Number(numericId[1]) : index;
           role = turnNumber % 2 === 1 ? "user" : "assistant";
           diagnostics.roleInferenceUsed = true;
