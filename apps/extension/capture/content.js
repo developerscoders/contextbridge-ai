@@ -12,9 +12,9 @@ globalThis.ContextBridgeCapturePromise = (async () => {
     scrollContainer: "not detected",
     messages: 0,
     durationMs: 0,
-    warnings: [],
-    seen: new Set()
+    warnings: []
   };
+  Object.defineProperty(diagnostics, "seen", {value:new Set(), enumerable:false});
 
   try {
     const api = globalThis.ContextBridgeProviderAdapters;
@@ -58,6 +58,7 @@ globalThis.ContextBridgeCapturePromise = (async () => {
 
     diagnostics.messages = allMessages.size;
     diagnostics.durationMs = Date.now() - startedAt;
+    console.info("[ContextBridge Capture] scan complete", {...diagnostics, messages:allMessages.size});
     if (!allMessages.size) {
       diagnostics.warnings.push("No provider message selectors yielded role-labelled text. The provider may have changed its DOM or the conversation may not be loaded.");
     }
@@ -72,12 +73,13 @@ globalThis.ContextBridgeCapturePromise = (async () => {
       metadata:{
         capture_method:"provider_dom_scroll_scan",
         capture_scope:"message nodes mounted during the scan",
-        diagnostics:{...diagnostics, seen:undefined}
+        diagnostics:{...diagnostics}
       }
     };
   } catch (error) {
     diagnostics.durationMs = Date.now() - startedAt;
     diagnostics.fatalError = error && error.message ? error.message : String(error);
+    console.error("[ContextBridge Capture] scan failed", diagnostics.fatalError, diagnostics);
     return {ok:false, messages:[], metadata:{diagnostics}};
   }
 })();
