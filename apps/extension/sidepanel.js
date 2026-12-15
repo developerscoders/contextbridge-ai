@@ -83,6 +83,39 @@ screenCapture.addEventListener("click", async()=>{
     screenStream.getVideoTracks()[0].addEventListener("ended",stopScreenShare,{once:true});
     await new Promise(resolve=>{video.onloadedmetadata=resolve;});
     await video.play();
+    // When the user chooses a browser tab in Chrome's picker, try reading that
+    // tab's DOM as well. This preserves message roles and full page text where
+    // the selected tab is exposed as the active tab.
+    const [sharedTab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
+    const sharedProvider=sharedTab?.url?providerFromUrl(sharedTab.url):null;
+    if(sharedTab?.id && sharedProvider) {
+      try {
+        const [{result}]=await chrome.scripting.executeScript({target:{tabId:sharedTab.id},func:()=>{
+          const host=location.hostname;
+          const provider=host.includes("claude")?"claude":host.includes("gemini.google.com")?"gemini":"chatgpt";
+          const selectors={chatgpt:'[data-message-author-role="user"],[data-message-author-role="assistant"]',claude:'[data-testid*="human"],[data-testid*="assistant"],[data-testid*="message"]',gemini:"user-query,model-response"};
+          const candidates=[...document.querySelectorAll(selectors[provider])];
+          const nodes=candidates.filter(node=>!candidates.some(other=>other!==node&&node.contains(other)&&other.innerText?.trim()));
+          const seen=new Set();
+          const messages=nodes.map(node=>{
+            let role;
+            if(provider==="chatgpt") role=node.getAttribute("data-message-author-role");
+            else if(provider==="claude") { const label=(node.getAttribute("data-testid")||"")+" "+(node.getAttribute("aria-label")||""); role=/human|user/i.test(label)?"user":"assistant"; }
+            else role=node.matches("user-query")?"user":"assistant";
+            const text=(node.innerText||node.textContent||"").replaceAll(String.fromCharCode(160)," ").trim();
+            const key=role+"|"+text;
+            if(!text||seen.has(key)) return null;
+            seen.add(key);
+            return {role,content:[{type:"text",text}],metadata:{}};
+          }).filter(Boolean);
+          return {schema_version:"1.0",source:{provider,url:location.href},title:document.title||"Captured conversation",created_at:new Date().toISOString(),messages,attachments:[],metadata:{capture_method:"screen_share_assisted_dom",capture_scope:"messages_available_in_selected_tab"}};
+        }});
+        if(result?.messages?.length) {
+          showCapture(result,"screen-share assisted capture");
+          return;
+        }
+      } catch(e) { /* Continue to OCR fallback when tab DOM access is unavailable. */ }
+    }
     const Detector=window.TextDetector;
     if(typeof Detector!=="function") {
       status.textContent="Screen sharing is active, but this Chrome build does not expose built-in OCR. Stop sharing and use direct capture, or copy the conversation text manually. No screenshot has been uploaded.";
