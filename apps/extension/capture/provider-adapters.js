@@ -1,5 +1,5 @@
 (() => {
-  const normalize = (value) => (value || "").replaceAll(String.fromCharCode(160), " ").replace(/\\s+/g, " ").trim();
+  const normalize = (value) => (value || "").replaceAll(String.fromCharCode(160), " ").replace(/\s+/g, " ").trim();
   const adapters = {
     chatgpt: {
       selectors: [
@@ -18,8 +18,8 @@
             el.getAttribute("data-author"),
             typeof el.className === "string" ? el.className : ""
           ].filter(Boolean).join(" ");
-          if (/\\b(user|human)\\b/i.test(hint) || /user-message/i.test(hint)) return "user";
-          if (/\\b(assistant|chatgpt|bot)\\b/i.test(hint) || /assistant-message/i.test(hint)) return "assistant";
+          if (/\b(user|human)\b/i.test(hint) || /user-message/i.test(hint)) return "user";
+          if (/\b(assistant|chatgpt|bot)\b/i.test(hint) || /assistant-message/i.test(hint)) return "assistant";
         }
         const nested = node.querySelector?.('[data-message-author-role="user"], [data-message-author-role="assistant"], [data-role="user"], [data-role="assistant"]');
         if (nested) {
