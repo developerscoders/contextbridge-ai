@@ -40,7 +40,6 @@ Open http://localhost:3000. The Node API health endpoint is http://localhost:300
 - No account-wide history, hidden data, cookies, or authentication bypass is accessed.
 - Provider DOM selectors are heuristic and may need updates as ChatGPT, Claude, and Gemini change their interfaces.
 - The current Node route validates the UCF payload; it is not yet a hosted database or public sharing service.
-- The legacy FastAPI folder is retained temporarily for migration reference and is no longer part of the primary run path.
 
 ## Project status
 
