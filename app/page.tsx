@@ -18,13 +18,13 @@ export default function Home() {
   const [query,setQuery] = useState("");
   const [notice,setNotice] = useState("Your workspace is stored locally in this browser.");
   const [importText,setImportText] = useState("");
-  const [showImport,setShowImport] = useState(false);
+  const [showImport,setShowImport] = useState(false);\n  const [hydrated,setHydrated] = useState(false);
 
   useEffect(() => {
     try { const raw=localStorage.getItem("contextbridge.vault.v1"); setItems(raw ? JSON.parse(raw) : samples); }
     catch { setItems(samples); }
   },[]);
-  useEffect(() => { if(items.length) localStorage.setItem("contextbridge.vault.v1",JSON.stringify(items)); },[items]);
+  useEffect(() => { if(hydrated) localStorage.setItem("contextbridge.vault.v1",JSON.stringify(items)); },[items,hydrated]);
 
   const filtered = useMemo(()=>items.filter(x=>(x.title||"Untitled conversation").toLowerCase().includes(query.toLowerCase()) || providerName(x.source?.provider).toLowerCase().includes(query.toLowerCase())),[items,query]);
   const current = filtered[Math.min(active,Math.max(0,filtered.length-1))];
