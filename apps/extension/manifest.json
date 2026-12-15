@@ -3,11 +3,26 @@
   "name": "ContextBridge AI",
   "version": "0.2.0",
   "description": "Move conversations between ChatGPT, Claude and Gemini from a Chrome side panel.",
-  "permissions": ["activeTab", "scripting", "clipboardWrite", "storage", "sidePanel"],
-  "host_permissions": [
-    "https://chatgpt.com/*", "https://chat.openai.com/*",
-    "https://claude.ai/*", "https://gemini.google.com/*"
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "clipboardWrite",
+    "storage",
+    "sidePanel"
   ],
-  "action": { "default_title": "Open ContextBridge AI" },
-  "side_panel": { "default_path": "sidepanel.html" }
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*"
+  ],
+  "action": {
+    "default_title": "Open ContextBridge AI"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
 }
