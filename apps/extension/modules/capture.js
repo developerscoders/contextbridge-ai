@@ -44,6 +44,9 @@ export function formatDiagnostics(result, tab) {
     durationMs:d.durationMs ?? 0,
     warnings:d.warnings || [],
     selectorErrors:d.selectorErrors || [],
+    fallbackCandidates:d.fallbackCandidates ?? 0,
+    fallbackCandidateSamples:d.fallbackCandidateSamples || [],
+    fallbackUsed:d.fallbackUsed || null,
     fatalError:d.fatalError || null
   };
 }
