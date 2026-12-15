@@ -18,7 +18,7 @@ export async function captureActiveConversation() {
 
   await chrome.scripting.executeScript({
     target:{tabId:tab.id},
-    files:["capture/provider-adapters.js","capture/content.js"]
+    files:["capture/provider-adapters.js","capture/dom-inspector.js","capture/content.js"]
   });
   const [captureFrame] = await chrome.scripting.executeScript({
     target:{tabId:tab.id},
@@ -48,6 +48,7 @@ export function formatDiagnostics(result, tab) {
     fallbackCandidateSamples:d.fallbackCandidateSamples || [],
     fallbackUsed:d.fallbackUsed || null,
     roleInferenceUsed:d.roleInferenceUsed ?? false,
+    domInventory:d.domInventory || null,
     fatalError:d.fatalError || null
   };
 }
