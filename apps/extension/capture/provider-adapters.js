@@ -75,13 +75,13 @@
       let nodes = [];
       try { nodes = [...document.querySelectorAll(selector)]; }
       catch (error) { diagnostics.selectorErrors.push(selector + ": " + error.message); }
-      diagnostics.selectorMatches[selector] = nodes.length;
+      diagnostics.selectorMatches[selector] = Math.max(diagnostics.selectorMatches[selector] || 0, nodes.length);
       nodes.forEach(node => found.add(node));
     }
 
     // Keep outer message nodes; nested matches otherwise duplicate the same turn.
     let nodes = [...found].filter(node =>
-      ![...found].some(other => other !== node && other.contains(node))
+      ![...found].some(other => other !== node && other.contains(node) && adapter.role(other))
     );
     const rows = [];
     for (const node of nodes) {
