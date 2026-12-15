@@ -1,10 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ContextBridge AI</title><link rel="stylesheet" href="sidepanel.css"></head>
-<body><header><div class="mark">C</div><div><strong>ContextBridge</strong><small>AI conversation bridge</small></div><span class="live">LOCAL</span></header>
-<main>
-  <div class="intro"><span class="eyebrow">YOUR AI WORKSPACE</span><h1>Keep your<br>context moving.</h1><p>Capture this chat, review it, and continue with another assistant.</p></div>
-  <section class="card"><div class="section-head"><strong>Current conversation</strong><span id="provider" class="tag">Not captured</span></div><p id="status" class="muted">Open a ChatGPT, Claude, or Gemini conversation, then capture it here.</p><button id="capture" class="primary">↧ &nbsp; Capture conversation</button><div id="preview" class="preview hidden"></div></section>
-  <section class="card"><strong>Continue in</strong><p class="muted">Choose where to take this context.</p><select id="target"><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select><button id="transfer" class="secondary" disabled>Transfer context ↗</button></section>
-  <section class="privacy"><span>◈</span><div><b>Your data stays yours</b><p>Capture is user-triggered. Content stays in this browser until you transfer it. Review before sharing.</p></div></section>
-  <footer>ContextBridge AI · Free and open source</footer>
-</main><script src="sidepanel.js"></script></body></html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ContextBridge AI</title><link rel="stylesheet" href="sidepanel.css"></head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">C</div>
+    <div class="brand-copy"><strong>ContextBridge <span>AI</span></strong><small>YOUR AI CONVERSATION BRIDGE</small></div>
+    <span class="local-pill"><i></i> LOCAL</span>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">IN-BROWSER WORKSPACE</div>
+      <h1>Take your context<br><em>with you.</em></h1>
+      <p>Capture the conversation in this tab, review it, and continue with another assistant.</p>
+    </section>
+    <section class="panel">
+      <div class="panel-heading"><div><strong>Current conversation</strong><small>Only captured when you ask</small></div><span id="provider" class="provider-tag">NOT CAPTURED</span></div>
+      <div class="capture-empty" id="status">Open a ChatGPT, Claude, or Gemini conversation, then capture it here.</div>
+      <button id="capture" class="primary"><span>↓</span> Capture conversation</button>
+      <div id="preview-wrap" class="preview-wrap hidden"><div class="preview-head"><b>CAPTURE PREVIEW</b><span id="message-count">0 messages</span></div><div id="preview" class="preview"></div></div>
+    </section>
+    <section class="panel transfer-panel">
+      <div class="panel-heading"><div><strong>Continue with</strong><small>Choose a destination assistant</small></div></div>
+      <div class="target-grid">
+        <button class="target" data-target="chatgpt"><span class="target-symbol chatgpt">✳</span><span>ChatGPT</span><i>↗</i></button>
+        <button class="target" data-target="claude"><span class="target-symbol claude">✦</span><span>Claude</span><i>↗</i></button>
+        <button class="target" data-target="gemini"><span class="target-symbol gemini">✧</span><span>Gemini</span><i>↗</i></button>
+      </div>
+      <button id="transfer" class="secondary" disabled>Copy context & open assistant <span>↗</span></button>
+    </section>
+    <section class="privacy"><span class="privacy-symbol">◈</span><div><b>Your data stays yours</b><p>Capture is user-triggered. Nothing is uploaded automatically. Review the context before you paste it elsewhere.</p></div></section>
+    <footer><span>ContextBridge AI</span><span>FREE · LOCAL-FIRST · OPEN SOURCE</span></footer>
+  </main>
+  <script src="sidepanel.js"></script>
+</body></html>
