@@ -11,16 +11,13 @@
     <section class="hero">
       <div class="eyebrow">IN-BROWSER WORKSPACE</div>
       <h1>Take your context<br><em>with you.</em></h1>
-      <p>Capture the conversation in this tab, review it, and continue with another assistant.</p>
+      <p>Choose any supported AI conversation, grant access when Chrome asks, review the captured messages, and continue elsewhere.</p>
     </section>
     <section class="panel">
-      <div class="panel-heading"><div><strong>Current conversation</strong><small>Only captured when you ask</small></div><span id="provider" class="provider-tag">NOT CAPTURED</span></div>
-      <div class="capture-empty" id="status">Open a ChatGPT, Claude, or Gemini conversation, then capture it here.</div>
-      <button id="capture" class="primary"><span>↓</span> Capture conversation</button>
-      <div class="capture-divider"><span>OR USE SCREEN SHARING</span></div>
-      <button id="screen-capture" class="screen-button"><span>▣</span> Share a tab or window</button>
-      <p class="screen-help">Choose the AI conversation in Chrome’s sharing picker. Screen text extraction depends on browser OCR support.</p>
-      <div id="screen-preview-wrap" class="screen-preview-wrap hidden"><video id="screen-preview" autoplay muted playsinline></video><button id="stop-screen" class="stop-screen">Stop sharing</button></div>
+      <div class="panel-heading"><div><strong>Current conversation</strong><small>Access is requested only when you capture</small></div><span id="provider" class="provider-tag">NOT CAPTURED</span></div>
+      <div class="capture-empty" id="status">Open a ChatGPT, Claude, or Gemini conversation tab. Click capture and allow site access when Chrome asks.</div>
+      <button id="capture" class="primary"><span>↓</span> Request access & capture</button>
+      <p class="screen-help">Capture reads message text already loaded in the active page. It stays in this browser; nothing is uploaded to ContextBridge servers.</p>
       <div id="preview-wrap" class="preview-wrap hidden"><div class="preview-head"><b>CAPTURE PREVIEW</b><span id="message-count">0 messages</span></div><div id="preview" class="preview"></div></div>
     </section>
     <section class="panel transfer-panel">
@@ -32,7 +29,7 @@
       </div>
       <button id="transfer" class="secondary" disabled>Copy context & open assistant <span>↗</span></button>
     </section>
-    <section class="privacy"><span class="privacy-symbol">◈</span><div><b>Your data stays yours</b><p>Capture is user-triggered. Nothing is uploaded automatically. Review the context before you paste it elsewhere.</p></div></section>
+    <section class="privacy"><span class="privacy-symbol">◈</span><div><b>Your data stays yours</b><p>Capture is user-triggered. Review the context before pasting it into another assistant. Only page text available to the browser is read.</p></div></section>
     <footer><span>ContextBridge AI</span><span>FREE · LOCAL-FIRST · OPEN SOURCE</span></footer>
   </main>
   <script src="sidepanel.js"></script>
