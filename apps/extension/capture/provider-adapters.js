@@ -134,8 +134,14 @@
         }
         // Only use positional inference for explicit ChatGPT turn wrappers.
         // ChatGPT renders conversation turns in transcript order, starting with the user.
-        if (!role) role = index % 2 === 0 ? "user" : "assistant";
-        pushRow(rows, role, node, diagnostics, role === "user" || role === "assistant" ? "chatgpt_turn_fallback" : "unknown");
+        if (!role) {
+          const turnId = node.getAttribute("data-testid") || "";
+          const numericId = turnId.match(/conversation-turn-(\\d+)/);
+          const turnNumber = numericId ? Number(numericId[1]) : index;
+          role = turnNumber % 2 === 1 ? "user" : "assistant";
+          diagnostics.roleInferenceUsed = true;
+        }
+        pushRow(rows, role, node, diagnostics, diagnostics.roleInferenceUsed ? "chatgpt_turn_order_inference" : "chatgpt_turn_fallback");
       });
       if (rows.length > roleRowsBefore) diagnostics.fallbackUsed = "chatgpt_conversation_turn_wrappers";
     }
