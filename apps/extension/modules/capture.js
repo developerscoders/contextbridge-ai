@@ -16,11 +16,15 @@ export async function captureActiveConversation() {
   const permitted = await chrome.permissions.contains({origins:SUPPORTED_ORIGINS});
   if (!permitted) throw new Error("Site permission is missing. Click capture and approve the Chrome permission prompt.");
 
-  const injection = await chrome.scripting.executeScript({
+  await chrome.scripting.executeScript({
     target:{tabId:tab.id},
     files:["capture/provider-adapters.js","capture/content.js"]
   });
-  const result = injection?.[injection.length - 1]?.result;
+  const [captureFrame] = await chrome.scripting.executeScript({
+    target:{tabId:tab.id},
+    func: async () => await globalThis.ContextBridgeCapturePromise
+  });
+  const result = captureFrame?.result;
   if (!result) throw new Error("Capture script ran but returned no result. Check the extension service worker and page access.");
   return {tab, result};
 }
