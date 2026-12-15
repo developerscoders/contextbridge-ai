@@ -15,7 +15,8 @@ globalThis.ContextBridgeCapturePromise = (async () => {
     warnings: [],
     fallbackCandidates: 0,
     fallbackCandidateSamples: [],
-    fallbackUsed: null
+    fallbackUsed: null,
+    roleInferenceUsed: false
   };
   Object.defineProperty(diagnostics, "seen", {value:new Set(), enumerable:false});
 
