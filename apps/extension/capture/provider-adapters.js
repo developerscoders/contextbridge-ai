@@ -1,11 +1,32 @@
 (() => {
-  const normalize = (value) => (value || "").replaceAll(String.fromCharCode(160), " ").replace(/\s+/g, " ").trim();
+  const normalize = (value) => (value || "").replaceAll(String.fromCharCode(160), " ").replace(/\\s+/g, " ").trim();
   const adapters = {
     chatgpt: {
-      selectors: ['[data-message-author-role="user"]', '[data-message-author-role="assistant"]'],
+      selectors: [
+        '[data-message-author-role="user"]',
+        '[data-message-author-role="assistant"]',
+        '[data-testid^="conversation-turn-"]',
+        '[data-message-id]'
+      ],
       role(node) {
-        const value = node.getAttribute("data-message-author-role");
-        return value === "user" || value === "assistant" ? value : null;
+        for (let el = node, depth = 0; el && depth < 5; el = el.parentElement, depth++) {
+          const value = el.getAttribute("data-message-author-role") || el.getAttribute("data-role");
+          if (value === "user" || value === "assistant") return value;
+          const hint = [
+            el.getAttribute("data-testid"),
+            el.getAttribute("aria-label"),
+            el.getAttribute("data-author"),
+            typeof el.className === "string" ? el.className : ""
+          ].filter(Boolean).join(" ");
+          if (/\\b(user|human)\\b/i.test(hint) || /user-message/i.test(hint)) return "user";
+          if (/\\b(assistant|chatgpt|bot)\\b/i.test(hint) || /assistant-message/i.test(hint)) return "assistant";
+        }
+        const nested = node.querySelector?.('[data-message-author-role="user"], [data-message-author-role="assistant"], [data-role="user"], [data-role="assistant"]');
+        if (nested) {
+          const value = nested.getAttribute("data-message-author-role") || nested.getAttribute("data-role");
+          if (value === "user" || value === "assistant") return value;
+        }
+        return null;
       }
     },
     claude: {
@@ -54,8 +75,7 @@
   }
 
   function getScrollableElement() {
-    const candidates = [document.scrollingElement, ...document.querySelectorAll("main, [role='main'], *")]
-      .filter(Boolean);
+    const candidates = [document.scrollingElement, ...document.querySelectorAll("main, [role='main'], *")].filter(Boolean);
     let best = document.scrollingElement || document.documentElement;
     let max = 0;
     for (const el of candidates) {
@@ -66,6 +86,15 @@
       if (range > max) { max = range; best = el; }
     }
     return {element:best, range:max};
+  }
+
+  function pushRow(rows, role, node, diagnostics, source) {
+    const text = normalize(node.innerText || node.textContent || "");
+    if (!role || text.length < 2) return;
+    const key = role + "|" + text;
+    if (diagnostics.seen.has(key)) return;
+    diagnostics.seen.add(key);
+    rows.push({role, content:[{type:"text", text}], metadata:{capture_source:source}});
   }
 
   function collect(provider, diagnostics) {
@@ -79,22 +108,38 @@
       nodes.forEach(node => found.add(node));
     }
 
-    // Keep outer message nodes; nested matches otherwise duplicate the same turn.
+    const rows = [];
     let nodes = [...found].filter(node =>
       ![...found].some(other => other !== node && other.contains(node) && adapter.role(other))
     );
-    const rows = [];
-    for (const node of nodes) {
-      const role = adapter.role(node);
-      const text = normalize(node.innerText || node.textContent || "");
-      if (!role || text.length < 2) continue;
-      const key = role + "|" + text;
-      if (diagnostics.seen.has(key)) continue;
-      diagnostics.seen.add(key);
-      rows.push({role, content:[{type:"text", text}], metadata:{}});
+    for (const node of nodes) pushRow(rows, adapter.role(node), node, diagnostics, "provider_selector");
+
+    // ChatGPT has been changing its message markup. Its turn wrappers can remain
+    // stable even when the old author-role attributes disappear.
+    if (provider === "chatgpt") {
+      const turns = [...document.querySelectorAll('[data-testid^="conversation-turn-"]')]
+        .filter(node => normalize(node.innerText || node.textContent || "").length > 1);
+      diagnostics.fallbackCandidates = Math.max(diagnostics.fallbackCandidates || 0, turns.length);
+      diagnostics.fallbackCandidateSamples = turns.slice(0, 3).map(node => ({
+        testId:node.getAttribute("data-testid"),
+        textLength:normalize(node.innerText || node.textContent || "").length,
+        textPreview:normalize(node.innerText || node.textContent || "").slice(0, 100)
+      }));
+      const roleRowsBefore = rows.length;
+      turns.forEach((node, index) => {
+        let role = adapter.role(node);
+        if (!role) {
+          const hintNode = node.querySelector('[data-message-author-role], [data-role], [aria-label*="user" i], [aria-label*="assistant" i]');
+          if (hintNode) role = adapter.role(hintNode);
+        }
+        // Only use positional inference for explicit ChatGPT turn wrappers.
+        // ChatGPT renders conversation turns in transcript order, starting with the user.
+        if (!role) role = index % 2 === 0 ? "user" : "assistant";
+        pushRow(rows, role, node, diagnostics, role === "user" || role === "assistant" ? "chatgpt_turn_fallback" : "unknown");
+      });
+      if (rows.length > roleRowsBefore) diagnostics.fallbackUsed = "chatgpt_conversation_turn_wrappers";
     }
 
-    // Semantic fallback is deliberately diagnostic: it only accepts explicit role attributes.
     if (!rows.length) {
       const semantic = [...document.querySelectorAll('[data-message-author-role], [data-role="user"], [data-role="assistant"]')];
       diagnostics.semanticMatches = Math.max(diagnostics.semanticMatches, semantic.length);
@@ -103,12 +148,7 @@
           const value = node.getAttribute("data-role");
           return value === "user" || value === "assistant" ? value : null;
         })();
-        const text = normalize(node.innerText || node.textContent || "");
-        const key = role + "|" + text;
-        if (role && text.length > 1 && !diagnostics.seen.has(key)) {
-          diagnostics.seen.add(key);
-          rows.push({role, content:[{type:"text", text}], metadata:{}});
-        }
+        pushRow(rows, role, node, diagnostics, "semantic_fallback");
       }
     }
     return rows;
