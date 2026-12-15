@@ -39,11 +39,10 @@ function showCapture(data, method) {
   transfer.textContent="Copy context & open assistant ↗";
 }
 
-async function requestProviderAccess() {
-  // This is called immediately from the user's Capture button gesture.
-  const alreadyAllowed = await chrome.permissions.contains({origins:SUPPORTED_ORIGINS});
-  if (alreadyAllowed) return true;
-  return await chrome.permissions.request({origins:SUPPORTED_ORIGINS});
+function requestProviderAccess() {
+  // Invoke the permission request synchronously from the user's button gesture.
+  // Chrome may show a prompt if access has not already been granted.
+  return chrome.permissions.request({origins:SUPPORTED_ORIGINS});
 }
 
 async function captureActiveTab() {
