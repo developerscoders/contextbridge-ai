@@ -1,4 +1,4 @@
-(async () => {
+globalThis.ContextBridgeCapturePromise = (async () => {
   const startedAt = Date.now();
   const diagnostics = {
     provider: null,
