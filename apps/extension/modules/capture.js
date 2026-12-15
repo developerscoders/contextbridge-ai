@@ -47,6 +47,7 @@ export function formatDiagnostics(result, tab) {
     fallbackCandidates:d.fallbackCandidates ?? 0,
     fallbackCandidateSamples:d.fallbackCandidateSamples || [],
     fallbackUsed:d.fallbackUsed || null,
+    roleInferenceUsed:d.roleInferenceUsed ?? false,
     fatalError:d.fatalError || null
   };
 }
