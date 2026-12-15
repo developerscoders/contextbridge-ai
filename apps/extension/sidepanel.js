@@ -30,7 +30,7 @@ function showCapture(data, method) {
   $("preview-wrap").classList.remove("hidden");
   transfer.disabled=false;
 }
-function cleanText(value) { return (value||"").replace(/\\u00a0/g," ").replace(/[ \\t]+/g," ").trim(); }
+function cleanText(value) { return (value||"").replaceAll(String.fromCharCode(160)," ").replace(/\s+/g," ").trim(); }
 
 capture.addEventListener("click", async () => {
   capture.disabled=true; status.textContent="Reading the active AI conversation…";
@@ -116,8 +116,20 @@ $("stop-screen").addEventListener("click",()=>{stopScreenShare();status.textCont
 
 transfer.addEventListener("click",async()=>{
   if(!captured) return;
-  const transcript=captured.messages.map(m=>m.role.toUpperCase()+":\\n"+m.content.map(c=>c.text||"[non-text content]").join("\\n")).join("\\n\\n");
-  const prompt="Continue this conversation with full awareness of its prior context. Preserve user preferences, decisions, constraints, terminology, and unresolved tasks. Do not claim to have seen the original chat; treat this as supplied context.\\n\\nSOURCE: "+captured.source.provider+"\\nTITLE: "+captured.title+"\\n\\n--- CONVERSATION ---\\n"+transcript+"\\n\\n--- END CONTEXT ---\\nPlease briefly confirm the context you understood, then continue with the user's latest request.";
+  const nl=String.fromCharCode(10);
+  const transcript=captured.messages.map(m=>m.role.toUpperCase()+":"+nl+m.content.map(c=>c.text||"[non-text content]").join(nl)).join(nl+nl);
+  const prompt=[
+    "Continue this conversation with full awareness of its prior context. Preserve user preferences, decisions, constraints, terminology, and unresolved tasks. Do not claim to have seen the original chat; treat this as supplied context.",
+    "",
+    "SOURCE: "+captured.source.provider,
+    "TITLE: "+captured.title,
+    "",
+    "--- CONVERSATION ---",
+    transcript,
+    "",
+    "--- END CONTEXT ---",
+    "Please briefly confirm the context you understood, then continue with the user's latest request."
+  ].join(nl);
   try { await navigator.clipboard.writeText(prompt); await chrome.tabs.create({url:targets[selectedTarget]}); status.textContent="Context copied and "+selectedTarget+" opened. Paste it into the new chat to continue."; }
   catch { status.textContent="Clipboard access failed. Check Chrome permissions and try again."; }
 });
