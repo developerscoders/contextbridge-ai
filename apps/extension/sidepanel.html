@@ -17,7 +17,7 @@
       <div class="panel-heading"><div><strong>Current conversation</strong><small>Access is requested only when you capture</small></div><span id="provider" class="provider-tag">NOT CAPTURED</span></div>
       <div class="capture-empty" id="status">Open a ChatGPT, Claude, or Gemini conversation tab. Click capture and allow site access when Chrome asks.</div>
       <button id="capture" class="primary"><span>↓</span> Request access & capture</button>
-      <p class="screen-help">Capture reads message text already loaded in the active page. It stays in this browser; nothing is uploaded to ContextBridge servers.</p>
+      <p class="screen-help">ContextBridge scans the conversation page, including messages loaded as you scroll. Your conversation stays in this browser.</p>\n      <details id="diagnostics-wrap" class="diagnostics-wrap hidden"><summary>Capture diagnostics</summary><pre id="diagnostics" class="diagnostics"></pre></details>
       <div id="preview-wrap" class="preview-wrap hidden"><div class="preview-head"><b>CAPTURE PREVIEW</b><span id="message-count">0 messages</span></div><div id="preview" class="preview"></div></div>
     </section>
     <section class="panel transfer-panel">
@@ -32,5 +32,5 @@
     <section class="privacy"><span class="privacy-symbol">◈</span><div><b>Your data stays yours</b><p>Capture is user-triggered. Review the context before pasting it into another assistant. Only page text available to the browser is read.</p></div></section>
     <footer><span>ContextBridge AI</span><span>FREE · LOCAL-FIRST · OPEN SOURCE</span></footer>
   </main>
-  <script src="sidepanel.js"></script>
+  <script type="module" src="sidepanel.js"></script>
 </body></html>
