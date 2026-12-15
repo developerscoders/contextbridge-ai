@@ -12,7 +12,10 @@ globalThis.ContextBridgeCapturePromise = (async () => {
     scrollContainer: "not detected",
     messages: 0,
     durationMs: 0,
-    warnings: []
+    warnings: [],
+    fallbackCandidates: 0,
+    fallbackCandidateSamples: [],
+    fallbackUsed: null
   };
   Object.defineProperty(diagnostics, "seen", {value:new Set(), enumerable:false});
 
