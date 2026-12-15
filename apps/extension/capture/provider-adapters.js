@@ -137,13 +137,15 @@
         if (!role) {
           const turnId = node.getAttribute("data-testid") || "";
           const numericId = turnId.match(/conversation-turn-(\d+)/);
-          const turnNumber = numericId ? Number(numericId[1]) : index;
-          role = turnNumber % 2 === 1 ? "user" : "assistant";
-          diagnostics.roleInferenceUsed = true;
+          if (numericId) {
+            const turnNumber = Number(numericId[1]);
+            role = turnNumber % 2 === 1 ? "user" : "assistant";
+            diagnostics.roleInferenceUsed = true;
+          }
         }
         pushRow(rows, role, node, diagnostics, diagnostics.roleInferenceUsed ? "chatgpt_turn_order_inference" : "chatgpt_turn_fallback");
       });
-      if (rows.length > roleRowsBefore) diagnostics.fallbackUsed = "chatgpt_conversation_turn_wrappers";
+      if (rows.length > roleRowsBefore) diagnostics.fallbackUsed = "chatgpt_turn_or_article_fallback";
     }
 
     if (!rows.length) {
