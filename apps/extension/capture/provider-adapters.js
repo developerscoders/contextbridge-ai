@@ -117,8 +117,12 @@
     // ChatGPT has been changing its message markup. Its turn wrappers can remain
     // stable even when the old author-role attributes disappear.
     if (provider === "chatgpt") {
-      const turns = [...document.querySelectorAll('[data-testid^="conversation-turn-"]')]
-        .filter(node => normalize(node.innerText || node.textContent || "").length > 1);
+      const turns = [...document.querySelectorAll('[data-testid^="conversation-turn-"], main article, [data-message-id]')]
+        .filter((node, index, all) =>
+          normalize(node.innerText || node.textContent || "").length > 1 &&
+          !all.some(other => other !== node && other.contains(node) &&
+            other.matches('[data-testid^="conversation-turn-"], main article, [data-message-id]'))
+        );
       diagnostics.fallbackCandidates = Math.max(diagnostics.fallbackCandidates || 0, turns.length);
       diagnostics.fallbackCandidateSamples = turns.slice(0, 3).map(node => ({
         testId:node.getAttribute("data-testid"),
