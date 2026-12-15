@@ -17,6 +17,10 @@
       <div class="panel-heading"><div><strong>Current conversation</strong><small>Only captured when you ask</small></div><span id="provider" class="provider-tag">NOT CAPTURED</span></div>
       <div class="capture-empty" id="status">Open a ChatGPT, Claude, or Gemini conversation, then capture it here.</div>
       <button id="capture" class="primary"><span>↓</span> Capture conversation</button>
+      <div class="capture-divider"><span>OR USE SCREEN SHARING</span></div>
+      <button id="screen-capture" class="screen-button"><span>▣</span> Share a tab or window</button>
+      <p class="screen-help">Choose the AI conversation in Chrome’s sharing picker. Screen text extraction depends on browser OCR support.</p>
+      <div id="screen-preview-wrap" class="screen-preview-wrap hidden"><video id="screen-preview" autoplay muted playsinline></video><button id="stop-screen" class="stop-screen">Stop sharing</button></div>
       <div id="preview-wrap" class="preview-wrap hidden"><div class="preview-head"><b>CAPTURE PREVIEW</b><span id="message-count">0 messages</span></div><div id="preview" class="preview"></div></div>
     </section>
     <section class="panel transfer-panel">
