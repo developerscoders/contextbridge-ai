@@ -126,8 +126,7 @@
       diagnostics.fallbackCandidates = Math.max(diagnostics.fallbackCandidates || 0, turns.length);
       diagnostics.fallbackCandidateSamples = turns.slice(0, 3).map(node => ({
         testId:node.getAttribute("data-testid"),
-        textLength:normalize(node.innerText || node.textContent || "").length,
-        textPreview:normalize(node.innerText || node.textContent || "").slice(0, 100)
+        textLength:normalize(node.innerText || node.textContent || "").length
       }));
       const roleRowsBefore = rows.length;
       turns.forEach((node, index) => {
